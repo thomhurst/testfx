@@ -4,3 +4,4 @@
 - 2026-10-27: run 3; monthly issue still not found via search; no perf work. Backlog still empty.
 - 2026-11-01: run 4; monthly issue still not found via search; created Nov issue. No perf work.
 - 2026-11-02: run 5; monthly issue still not found via search (likely created run 4, index lag); skipped creating to avoid duplicate. No perf work.
+- 2026-12-01: run 6; searches found no monthly issue; created Dec issue. No perf work.
