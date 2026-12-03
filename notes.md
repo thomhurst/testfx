@@ -6,3 +6,4 @@
 - 2026-10-27: run 4; CountDownEvent polling is wasm-only, no alternative; no PR. Backlog: scan allocations in hot paths next.
 - 2026-11-01: run 5; no new findings, no PR. Monthly issue rollover to 2026-11 pending.
 - 2026-11-03: run 6; no action, no findings.
+- 2026-12-03: run 7; no action.
