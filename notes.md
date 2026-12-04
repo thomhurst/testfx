@@ -6,3 +6,4 @@
 - 2026-11-02: run 5; monthly issue still not found via search (likely created run 4, index lag); skipped creating to avoid duplicate. No perf work.
 - 2026-12-01: run 6; searches found no monthly issue; created Dec issue. No perf work.
 - 2026-12-03: run 7; search again finds no monthly issue (index lag likely); no action taken to avoid duplicate. No perf work.
+- 2026-12-04: run 8; no action taken (monthly issue search unreliable). No perf work.
