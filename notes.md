@@ -7,3 +7,4 @@
 - 2026-11-01: run 5; no new findings, no PR. Monthly issue rollover to 2026-11 pending.
 - 2026-11-03: run 6; no action, no findings.
 - 2026-12-03: run 7; no action.
+- 2026-12-04: run 8; no action, no new findings.
