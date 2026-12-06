@@ -9,3 +9,4 @@
 - 2026-12-03: run 7; no action.
 - 2026-12-04: run 8; no action, no new findings.
 - 2026-12-05: run 9; created monthly issue 2026-12; no PR.
+- 2026-12-06: run 10; no action.
