@@ -607,6 +607,43 @@ public sealed class CrashDumpArtifactPublisherMutationTests
             messageBus.Published.OfType<FileArtifact>());
     }
 
+    [TestMethod]
+    public async Task CrashingProcess_ReportsOnlyUnfinishedTestsOldestFirstWithElapsedTime()
+    {
+        using var directory = new TemporaryDirectory();
+        string sequenceFile = Path.Combine(directory.Path, "crash.sequence.log");
+
+        // Records are deliberately not in timestamp order, and the latest timestamp belongs to a completed test.
+        File.WriteAllLines(
+            sequenceFile,
+            [
+                "# sequence",
+                string.Empty,
+                "STARTED\t2026-01-01T10:01:00.0000000+00:00\tlater\tLater test",
+                "STARTED\t2026-01-01T10:00:00.0000000+00:00\tslow\tSlow test",
+                "STARTED\t2026-01-01T10:00:30.0000000+00:00\tdone\tCompleted test",
+                "STARTED\ttruncated",
+                "STARTED\tnot-a-timestamp\tbad\tCorrupted test",
+                "ENDED\t2026-01-01T10:02:00.0000000+00:00\tdone\tPassed",
+            ]);
+        var outputDevice = new RecordingOutputDevice();
+        CrashDumpProcessLifetimeHandler handler = CreateHandler(
+            CrashDumpCommandLineOptions.CrashDumpOptionName,
+            new CrashDumpConfiguration
+            {
+                DumpFileNamePattern = Path.Combine(directory.Path, "dump_%p.dmp"),
+                SequenceFileName = sequenceFile,
+            },
+            new RecordingMessageBus(),
+            outputDevice);
+
+        await handler.OnTestHostProcessExitedAsync(new ProcessInformation(123), CancellationToken.None);
+
+        Assert.AreSequenceEqual(
+            [CrashDumpResources.CrashDumpTestsRunningAtCrash, "[00:02:00] Slow test", "[00:01:00] Later test"],
+            outputDevice.Messages.SkipWhile(static message => message != CrashDumpResources.CrashDumpTestsRunningAtCrash).ToArray());
+    }
+
     private static CrashDumpProcessLifetimeHandler CreateHandler(
         string option,
         CrashDumpConfiguration configuration,
