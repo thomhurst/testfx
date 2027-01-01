@@ -95,13 +95,14 @@ internal sealed class TrxCompareTool : ITool, IOutputDeviceDataProducer
             .Concat(comparedResults.Select(tuple => (tuple, "other")))
             .OrderBy(x => x.tuple.TestName);
 
+        ILookup<string, Trx> baseLineByName = baseLineResults.ToLookup(x => x.TestName);
+        ILookup<string, Trx> comparedByName = comparedResults.ToLookup(x => x.TestName);
+
         foreach ((Trx sourceTrx, string entrySource) in trxEntries)
         {
             string otherSource = entrySource == "baseline" ? "other" : "baseline";
             IEnumerable<Trx> matchingEntries =
-                entrySource == "baseline"
-                    ? comparedResults.Where(x => x.TestName == sourceTrx.TestName)
-                    : baseLineResults.Where(x => x.TestName == sourceTrx.TestName);
+                (entrySource == "baseline" ? comparedByName : baseLineByName)[sourceTrx.TestName];
             if (!matchingEntries.Any())
             {
                 checkFailed = true;
@@ -186,6 +187,11 @@ internal sealed class TrxCompareTool : ITool, IOutputDeviceDataProducer
         var trxTestRun = XElement.Load(stream, LoadOptions.None);
 #endif
 
+        ILookup<string?, XElement> unitTestDefinitionsById = trxTestRun
+            .Elements(ns + "TestDefinitions")
+            .Elements(ns + "UnitTest")
+            .ToLookup(x => x.Attribute("id")?.Value);
+
         int testResultIndex = 0;
         foreach (XElement testResult in trxTestRun.Elements(ns + "Results").Elements(ns + "UnitTestResult"))
         {
@@ -211,10 +217,7 @@ internal sealed class TrxCompareTool : ITool, IOutputDeviceDataProducer
                 continue;
             }
 
-            XElement[] matchingUnitTestDefinitions = [.. trxTestRun
-                .Elements(ns + "TestDefinitions")
-                .Elements(ns + "UnitTest")
-                .Where(x => x.Attribute("id")?.Value == testId)];
+            XElement[] matchingUnitTestDefinitions = [.. unitTestDefinitionsById[testId]];
             if (matchingUnitTestDefinitions.Length > 1)
             {
                 issues.Add($"Found more than one entry in 'TestDefinitions.UnitTest' matching the test ID '{testId}'.");
