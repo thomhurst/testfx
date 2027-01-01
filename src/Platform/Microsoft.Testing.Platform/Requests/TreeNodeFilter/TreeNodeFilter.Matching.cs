@@ -17,8 +17,13 @@ public sealed partial class TreeNodeFilter
     public bool MatchesFilter(string testNodeFullPath, PropertyBag filterableProperties)
     {
         _ = testNodeFullPath ?? throw new ArgumentNullException(nameof(testNodeFullPath));
-        ArgumentGuard.Ensure(testNodeFullPath.Length > 0 && testNodeFullPath[0] == PathSeparator, nameof(testNodeFullPath),
-            string.Format(CultureInfo.InvariantCulture, PlatformResources.TreeNodeFilterPathShouldStartWithSlashErrorMessage, PathSeparator));
+        // Not using ArgumentGuard.Ensure: it would format the error message for every matched node.
+        if (testNodeFullPath.Length == 0 || testNodeFullPath[0] != PathSeparator)
+        {
+            throw new ArgumentException(
+                string.Format(CultureInfo.InvariantCulture, PlatformResources.TreeNodeFilterPathShouldStartWithSlashErrorMessage, PathSeparator),
+                nameof(testNodeFullPath));
+        }
 
         int currentCharIndex = 1;
         int currentFragmentIndex = 0;
@@ -75,13 +80,22 @@ public sealed partial class TreeNodeFilter
         int endFragmentIndex,
         PropertyBag properties)
     {
-        string str = testNodeFullPath[startFragmentIndex..endFragmentIndex];
-        return MatchFilterPattern(filterExpression, str, properties);
+#if NET
+        ReadOnlySpan<char> fragment = testNodeFullPath.AsSpan(startFragmentIndex, endFragmentIndex - startFragmentIndex);
+#else
+        // Regex has no span support here, so allocate once per segment rather than once per sub-expression.
+        string fragment = testNodeFullPath[startFragmentIndex..endFragmentIndex];
+#endif
+        return MatchFilterPattern(filterExpression, fragment, properties);
     }
 
     private static bool MatchFilterPattern(
         FilterExpression filterExpression,
+#if NET
+        ReadOnlySpan<char> testNodeFragment,
+#else
         string testNodeFragment,
+#endif
         PropertyBag properties)
     {
         switch (filterExpression)
