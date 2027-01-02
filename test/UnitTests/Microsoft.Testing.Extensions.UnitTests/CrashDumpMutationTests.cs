@@ -582,6 +582,35 @@ public sealed class CrashDumpArtifactPublisherMutationTests
     }
 
     [TestMethod]
+    public async Task CrashingProcess_UnreadableSequenceFile_ReportsReadErrorAndStillPublishesIt()
+    {
+        using var directory = new TemporaryDirectory();
+        string sequenceFile = Path.Combine(directory.Path, "crash.sequence.log");
+        File.WriteAllText(sequenceFile, "# sequence");
+        var messageBus = new RecordingMessageBus();
+        var outputDevice = new RecordingOutputDevice();
+        CrashDumpProcessLifetimeHandler handler = CreateHandler(
+            CrashDumpCommandLineOptions.CrashDumpOptionName,
+            new CrashDumpConfiguration
+            {
+                DumpFileNamePattern = Path.Combine(directory.Path, "dump_%p.dmp"),
+                SequenceFileName = sequenceFile,
+            },
+            messageBus,
+            outputDevice);
+
+        // An exclusive handle makes the handler's own open fail with an IOException.
+        using (new FileStream(sequenceFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            await handler.OnTestHostProcessExitedAsync(new ProcessInformation(123), CancellationToken.None);
+        }
+
+        string expectedPrefix = string.Format(CultureInfo.InvariantCulture, CrashDumpResources.CrashDumpSequenceFileReadError, sequenceFile, string.Empty);
+        Assert.ContainsSingle(message => message.StartsWith(expectedPrefix, StringComparison.Ordinal), outputDevice.Messages);
+        Assert.AreSequenceEqual([sequenceFile], GetPublishedPaths(messageBus));
+    }
+
+    [TestMethod]
     public async Task CrashingProcess_PublishesConfiguredSequenceFile()
     {
         using var directory = new TemporaryDirectory();
