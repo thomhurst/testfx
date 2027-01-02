@@ -11,5 +11,7 @@
 - 2026-12-05: run 9; created monthly issue 2026-12; no PR.
 - 2026-12-06: run 10; no action.
 - 2027-01-01: run 11 (Tasks 2,3,7); PR for TrxCompareTool O(n^2) -> lookup (branch efficiency/trx-compare-lookup; 10k tests 4.0s -> ~0.1s). Created Monthly Activity 2027-01. Next: Task 4, then measure TRX merge traversal.
+- CORRECTION: Issues are DISABLED on this repo (has_issues=false); run 11's Monthly Activity issue failed to create. Skip Tasks 5/7 and create_issue unless re-enabled.
+- 2027-01-02: run 12 (Task 4 + static look at TRX merge). PR #3 open draft, no review comments, only check is CodeRabbit (skipped). TRX merge traversal looks linear (code read, not benchmarked): no PR. perf-improver PR #5 covers TreeNodeFilter allocations (don't duplicate). Next: Tasks 1/6, scan other MTP report extensions (Html/JUnit/AzDO) for quadratic scans.
 - Commands (validated): `./build.sh --restore --build --projects <abs csproj>`; tests: build with -p:EnableCodeCoverage=false (coverage crashes locally on mutex), run `dotnet <dll> --filter FullyQualifiedName~X` with .dotnet on PATH.
 - Benchmark tip: file-based `dotnet run bench.cs` reflecting over Release dll.
