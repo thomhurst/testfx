@@ -162,6 +162,8 @@ For Linux and macOS:
 
 Note that `-test` allows to run the unit tests and `-integrationTest` allows to run the two kinds of integration tests. Acceptance integration tests require the NuGet packages to have been produced hence the `-pack` flag.
 
+On Linux and macOS, the scripts build [`NonWindowsTests.slnf`](../NonWindowsTests.slnf) by default rather than the full `TestFx.slnx`. Test projects that are not listed in that filter (for example `TestFramework.UnitTests` and `MSTestAdapter.UnitTests`) are neither built nor run, so a successful `./build.sh -test` does not cover them.
+
 ### Code coverage
 
 Code coverage is enabled by default for repository tests. Each test project's generated `coverage.config` includes only its directly referenced production assemblies, excluding shared test-host infrastructure, NuGet package sources, and generated artifacts. `Microsoft.Testing.TestInfrastructure` is explicitly excluded at both the assembly and source levels.
